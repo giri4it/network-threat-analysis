@@ -1,0 +1,147 @@
+
+===========================
+NETWORK THREAT ANALYSIS — RUN ORDER GUIDE
+===========================
+
+This document contains the complete run order for the full NTA (Network Threat Analysis) Demo Stack using:
+- Python 3.10
+- Ray RLlib 2.48
+- Gymnasium
+- PyTorch / TensorFlow
+- SHAP (XAI)
+- Flower (Federated Learning)
+
+Share this file with participants for easy reference.
+
+---------------------------------------
+1. SETUP ENVIRONMENT
+---------------------------------------
+cd nta_demo
+python3.10 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+
+Verify Ray:
+python -c "import ray; print(ray.__version__)"
+
+---------------------------------------
+2. (Optional) CREATE PROJECT STRUCTURE
+---------------------------------------
+python create_project_structure.py
+
+---------------------------------------
+3. ENSURE dataset path is set
+---------------------------------------
+export UNSW_PATH=data/unsw_normalized.csv
+
+---------------------------------------
+4. RUN DEEP LEARNING CLASSIFIER
+---------------------------------------
+python -m common.model_def
+
+Purpose:
+- Demonstrates DL classification on UNSW-NB15
+- Shows loss & accuracy
+- Background for "Deep Learning for Threat Detection" slides
+
+---------------------------------------
+5. INSPECT DATA PREPROCESSING
+---------------------------------------
+python -m common.utils
+
+Purpose:
+- Shows preprocessing, scaling, splitting
+- Used in “Dataset Understanding” slides
+
+---------------------------------------
+6. TEST DRL ENVIRONMENT (GYMNASIUM)
+---------------------------------------
+python - <<EOF
+from envs.network_threat_env import NetworkThreatEnv
+env = NetworkThreatEnv()
+obs, info = env.reset()
+for i in range(5):
+    action = env.action_space.sample()
+    obs, reward, term, trunc, _ = env.step(action)
+    print(i, action, reward, term)
+EOF
+
+Purpose:
+- Demonstrates RL state/action/reward loop
+- Used in "Designing the DRL Environment" slides
+
+---------------------------------------
+7. RUN PPO TRAINER (RAY RLLIB)
+---------------------------------------
+python -m analysis.train_rllib_analyzer
+
+What you should see:
+- PPO training iterations
+- Episode reward mean/min/max
+- Saved checkpoints
+- 10-step policy trace
+
+Purpose:
+- Explains PPO training & policy behavior
+- Used in “Policy Trace Visualization” slides
+
+---------------------------------------
+8. RUN SHAP EXPLAINER (XAI)
+---------------------------------------
+python -m analysis.shap_explainer_demo
+
+Output:
+- Classification report
+- SHAP values
+- Narrative explanation
+
+Purpose:
+- Supports “Explainable AI for Threat Analysis” slides
+
+---------------------------------------
+9. RUN LIVE PIPELINE (DL + DRL + XAI)
+---------------------------------------
+python -m live.live_pipeline_demo
+
+Output:
+- Threat probability
+- Recommended action (Allow/Flag/Block)
+- Integrated DL + RL + XAI behavior
+
+Purpose:
+- SOC card simulation
+- Used in “Live Threat Analysis Pipeline” slides
+
+---------------------------------------
+10. START FEDERATED LEARNING SERVER (Flower)
+---------------------------------------
+python -m federated.flwr_server
+
+Purpose:
+- Demonstrates federated learning server (FedAvg)
+
+---------------------------------------
+11. START FEDERATED LEARNING CLIENTS
+---------------------------------------
+Terminal 2:
+python -m federated.flwr_client
+
+Terminal 3:
+python -m federated.flwr_client
+
+Purpose:
+- Demonstrates multi-client FL rounds
+- Used in “Federated Learning in Edge/Fog/Cloud” slides
+
+---------------------------------------
+OPTIONAL
+---------------------------------------
+TensorBoard:
+tensorboard --logdir ray_checkpoints
+
+Ray Dashboard:
+ray dashboard
+
+---------------------------------------
+END OF RUN ORDER
+---------------------------------------
