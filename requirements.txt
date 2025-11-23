@@ -1,0 +1,11 @@
+numpy>=1.26
+pandas>=2.1
+scikit-learn>=1.3
+tensorflow>=2.13
+torch>=2.2
+gymnasium>=0.29
+ray[rllib]==2.48.0
+flask
+requests
+shap
+flwr
